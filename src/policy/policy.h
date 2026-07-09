@@ -80,7 +80,7 @@ static const bool DEFAULT_ACCEPT_DATACARRIER = true;
 /**
  * Default setting for -datacarriersize in vbytes.
  */
-static const unsigned int MAX_OP_RETURN_RELAY = 83; // Deja Vu: restore pre-v30 (v29) OP_RETURN default
+static const unsigned int MAX_OP_RETURN_RELAY = 83; // Boomerang: restore pre-v30 (v29) OP_RETURN default
 /**
  * An extra transaction can be added to a package, as long as it only has one
  * ancestor and is no larger than this. Not really any reason to make this
