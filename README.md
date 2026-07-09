@@ -1,79 +1,71 @@
-Bitcoin Core integration/staging tree
-=====================================
+# Deja Vu
 
-https://bitcoincore.org
+**The latest Bitcoin Core, with the pre-v30 OP_RETURN limit put back to what it was in v29.**
 
-For an immediately usable, binary version of the Bitcoin Core software, see
-https://bitcoincore.org/en/download/.
+Deja Vu is [Bitcoin Core](https://github.com/bitcoin/bitcoin) — unmodified — except that
+the default OP_RETURN / `datacarrier` relay limit is restored to the **83-byte** value that
+shipped through v29, before v30 raised it to 100,000 bytes.
 
-What is Bitcoin Core?
----------------------
+That's the entire idea. No new features, no re-architecture. If you want modern Bitcoin
+Core's security updates *and* the old data-carrier relay policy, this is the smallest
+possible way to get both.
 
-Bitcoin Core connects to the Bitcoin peer-to-peer network to download and fully
-validate blocks and transactions. It also includes a wallet and graphical user
-interface, which can be optionally built.
+## The entire change
 
-Further information about Bitcoin Core is available in the [doc folder](/doc).
+Deja Vu differs from upstream Bitcoin Core by **three lines in three files**:
 
-License
--------
+| File | Change |
+| --- | --- |
+| `src/policy/policy.h` | `MAX_OP_RETURN_RELAY = 83` (was `MAX_STANDARD_TX_WEIGHT / WITNESS_SCALE_FACTOR`, i.e. 100000) |
+| `CMakeLists.txt` | `CLIENT_NAME "Deja Vu"` |
+| `src/init.cpp` | user-agent comment seeded with `Deja Vu` → `/Satoshi:31.1.0(Deja Vu)/` |
 
-Bitcoin Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/license/MIT.
+Only the first line changes node behavior. The other two are honest labeling: the build
+identifies itself as "Deja Vu" (not "Bitcoin Core", which is a trademark) and announces
+itself truthfully on the P2P network while staying fully protocol-compatible.
 
-Development Process
--------------------
+**See it for yourself:** [`v31.1…deja-vu`](https://github.com/ryanstratford/deja-vu/compare/v31.1...deja-vu)
+— the full diff in one click.
 
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/bitcoin/bitcoin/tags) are created
-regularly from release branches to indicate new official, stable release versions of Bitcoin Core.
+## What this does and doesn't touch
 
-The https://github.com/bitcoin-core/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
+- **Policy only.** This changes what *your* node relays and accepts into its own mempool by
+  default. It does **not** touch consensus — Deja Vu validates the exact same blocks as
+  Bitcoin Core.
+- Everything remains configurable at runtime with `-datacarrier` and `-datacarriersize`,
+  exactly as in upstream.
 
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
+## Why not just run Knots?
 
-Testing
--------
+Knots is a large, long-lived divergence from Core (tens of thousands of lines). Deja Vu is
+three lines. That means:
 
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
+- You can audit the *entire* difference in under a minute.
+- It **rebases cleanly onto every new Bitcoin Core release**, so you inherit all of Core's
+  security fixes with essentially zero maintenance risk.
 
-### Automated Testing
+## Status
 
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled during the generation of the build system) with: `ctest`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
+🚧 **Reproducible binaries are being built now** using Bitcoin Core's own
+[Guix](contrib/guix/) pipeline (Linux, ARM64, and Windows). **Watch / star this repo** —
+release binaries with `SHA256SUMS` and signatures will be posted here as soon as they're
+ready.
 
-There are also [regression and integration tests](/test), written
-in Python.
-These tests can be run (if the [test dependencies](/test) are installed) with: `build/test/functional/test_runner.py`
-(assuming `build` is your build directory).
+Based on **Bitcoin Core v31.1**.
 
-The CI (Continuous Integration) systems make sure that every pull request is tested on Windows, Linux, and macOS.
-The CI must pass on all commits before merge to avoid unrelated CI failures on new pull requests.
+## Build it yourself
 
-### Manual Quality Assurance (QA) Testing
+Deja Vu builds exactly like Bitcoin Core — see [`doc/`](doc/). In short, on Linux:
 
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
+```sh
+cmake -B build
+cmake --build build
+```
 
-Translations
-------------
+For bit-for-bit reproducible release builds, see [`contrib/guix/`](contrib/guix/).
 
-Changes to translations as well as new translations can be submitted to
-[Bitcoin Core's Transifex page](https://explore.transifex.com/bitcoin/bitcoin/).
+## License & attribution
 
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+Deja Vu is built on Bitcoin Core and distributed under the same [MIT license](COPYING).
+All copyright and credit for Bitcoin Core belong to The Bitcoin Core developers. Deja Vu is
+an independent, unaffiliated fork and is not endorsed by the Bitcoin Core project.
