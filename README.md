@@ -64,6 +64,10 @@ cmake --build build
 
 For bit-for-bit reproducible release builds, see [`contrib/guix/`](contrib/guix/).
 
+## Disclaimer
+
+Deja Vu is **experimental software provided "as is", without warranty of any kind**, under the [MIT license](COPYING). Running a Bitcoin node and handling bitcoin carry risk; **you use this software entirely at your own risk.** Nothing here is financial advice. Always verify the release signature and checksums before running any binary.
+
 ## License & attribution
 
 Deja Vu is built on Bitcoin Core and distributed under the same [MIT license](COPYING).
