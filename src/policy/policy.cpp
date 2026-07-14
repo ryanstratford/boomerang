@@ -134,6 +134,7 @@ bool IsStandardTx(const CTransaction& tx, const std::optional<unsigned>& max_dat
     }
 
     unsigned int datacarrier_bytes_left = max_datacarrier_bytes.value_or(0);
+    unsigned int nDataOut = 0; // Boomerang: count OP_RETURN outputs to restore the v29 single-output limit
     TxoutType whichType;
     for (const CTxOut& txout : tx.vout) {
         if (!::IsStandard(txout.scriptPubKey, whichType)) {
@@ -142,6 +143,7 @@ bool IsStandardTx(const CTransaction& tx, const std::optional<unsigned>& max_dat
         }
 
         if (whichType == TxoutType::NULL_DATA) {
+            nDataOut++;
             unsigned int size = txout.scriptPubKey.size();
             if (size > datacarrier_bytes_left) {
                 reason = "datacarrier";
@@ -152,6 +154,12 @@ bool IsStandardTx(const CTransaction& tx, const std::optional<unsigned>& max_dat
             reason = "bare-multisig";
             return false;
         }
+    }
+
+    // Boomerang: restore pre-v30 (v29) standardness - at most one OP_RETURN output per tx
+    if (nDataOut > 1) {
+        reason = "multi-op-return";
+        return false;
     }
 
     // Only MAX_DUST_OUTPUTS_PER_TX dust is permitted(on otherwise valid ephemeral dust)
